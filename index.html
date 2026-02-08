@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meraj Barber Shop</title>
+    <!-- فونت فارسی مدرن -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazir:wght@700;900&display=swap" rel="stylesheet">
+    <!-- آیکون‌ها -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(to bottom, #000000, #000000);
+            color: white;
+            font-family: 'Vazir', sans-serif;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* لایه آسمان شب - ستاره‌ها با حرکت خیلی آهسته */
+        .night-sky {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -2;
+        }
+        .stars {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: transparent url('https://s3-us-west-2.amazonaws.com/s.cdpn.io/1231630/stars.png') repeat top center;
+            opacity: 0.7;
+            animation: move-stars 500s linear infinite;
+        }
+        @keyframes move-stars {
+            from { background-position: 0 0; }
+            to { background-position: -10000px 5000px; }
+        }
+
+        .container {
+            max-width: 420px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        header h1 {
+            font-size: 3em;
+            font-weight: 900;
+            background: linear-gradient(to right, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 40px 0;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+        details {
+            margin: 30px 0;
+            background: linear-gradient(135deg, #7e22ce, #ec4899);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(24, 3, 43, 0.4);
+            transition: all 0.3s ease;
+        }
+        summary {
+            padding: 20px;
+            font-size: 1.4em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        summary i {
+            font-size: 1.6em;
+        }
+        summary::-webkit-details-marker { display: none; }
+        summary::after {
+            content: '▼';
+            margin-right: auto;
+            transition: transform 0.3s;
+        }
+        details[open] summary::after {
+            transform: rotate(180deg);
+        }
+        .content {
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.6);
+            font-size: 1.2em;
+        }
+        .content a {
+            color: #ec4899;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* گردونه شانس - موقعیت متن دقیق‌تر + اندازه کوچکتر */
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 40px auto;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                #7e22ce 0% 10%,
+                #ec4899 10% 20%,
+                #4c1d95 20% 30%,
+                #db2777 30% 40%,
+                #6b21a8 40% 50%,
+                #a855f7 50% 60%,
+                #ec4899 60% 70%,
+                #7e22ce 70% 80%,
+                #db2777 80% 90%,
+                #4c1d95 90% 100%
+            );
+            box-shadow: 0 0 30px rgba(236, 72, 153, 0.8);
+            position: relative;
+            transition: transform 4.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            overflow: hidden;
+        }
+        .wheel::before {
+            content: '';
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 80%;
+            height: 80%;
+            background: #111;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .label {
+            position: absolute;
+            width: 30%;
+            height: 30%;
+            top: -20%;
+            left: 35%;
+            transform-origin: 50% 110%;
+            display: flex;
+            align-items: flex-start; /* متن نزدیک‌تر به لبه خارجی */
+            justify-content: center;
+            padding-top: 100px; /* <<< اینجا تغییر دادم – متن‌ها نزدیک‌تر به مرکز شدند */
+            font-size: 0.50em; /* متن کوچکتر و خواناتر */
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px black;
+            z-index: 2;
+        }
+        .label span {
+            transform: rotate(90deg);
+            white-space: nowrap;
+        }
+        .arrow {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-top: 50px solid #ec4899;
+            z-index: 10;
+            filter: drop-shadow(0 8px 15px black);
+        }
+        .spin-btn {
+            background: #ec4899;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.4em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(236, 72, 153, 0.6);
+        }
+        .spin-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        #result {
+            font-size: 1.8em;
+            margin: 30px 0;
+            min-height: 60px;
+            font-weight: bold;
+            color: #ec4899;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- لایه آسمان شب -->
+    <div class="night-sky">
+        <div class="stars"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Meraj Barber Shop</h1>
+        </header>
+
+        <!-- گزینه‌ها -->
+        <details>
+            <summary><i class="fas fa-phone"></i> شماره تلفن</summary>
+            <div class="content">
+                <p>📞 شماره اول: <a href="tel:09359141223">09359141223</a></p>
+                <p>📞 شماره دوم: <a href="tel:09966318344">09966318344</a></p>
+                <p>برای رزرو نوبت زنگ بزنید!</p>
+            </div>
+        </details>
+
+        <details>
+            <summary><i class="fab fa-instagram"></i> پیج اینستاگرام</summary>
+            <div class="content">
+                <p>اینستاگرام: <a href="https://instagram.com/meraj.barbershop" target="_blank">@meraj.barbershop</a></p>
+                <p>عکس‌های قبل/بعد و مدل‌های جدید رو ببینید!</p>
+            </div>
+        </details>
+
+        <details>
+            <summary><i class="fab fa-telegram"></i> تلگرام</summary>
+            <div class="content">
+                <p>تلگرام: <a href="https://t.me/merajbarbershop1" target="_blank">@merajbarbershop1</a></p>
+                <p>برای مشاوره و رزرو سریع</p>
+            </div>
+        </details>
+
+        <details>
+            <summary><i class="fas fa-comments"></i> روبیکا</summary>
+            <div class="content">
+                <p>روبیکا: <a href="https://rubika.ir/merajbarbershop" target="_blank">rubika.ir/merajbarbershop</a></p>
+                <p>کانال/آیدی روبیکا ما</p>
+            </div>
+        </details>
+
+        <details>
+            <summary><i class="fas fa-dice"></i> گردونه شانس</summary>
+            <div class="content">
+                <p>شانستو امتحان کن و جایزه بگیر!</p>
+
+                <!-- گردونه گرافیکی -->
+                <div class="wheel-container">
+                    <div class="arrow"></div>
+                    <div class="wheel" id="wheel"></div>
+                </div>
+
+                <button class="spin-btn" id="spinBtn">بچرخانید 🎡</button>
+                <div id="result"></div>
+            </div>
+        </details>
+
+        <details>
+            <summary><i class="fas fa-map-marker-alt"></i> آدرس و لوکیشن</summary>
+            <div class="content">
+                <p>آدرس : اردبیل خیابان بهشت زهرا روبه رو سه راه گلستان :</p>
+                <p><a href="https://nshn.ir/sbC_Bu05lcrh" target="_blank">نقشه رو باز کن 🗺️</a></p>
+            </div>
+        </details>
+    </div>
+
+    <script>
+        // لیست جوایز
+        const prizes = [
+            "پوچ 😅",
+            "پوچ 😅",
+            "پوچ 😅",
+            "پوچ 😅",
+            "پوچ 😅",
+            "تخفیف ۲۰٪ 🎉",
+            "تخفیف ۱۰٪ 🎉",
+            "شستشو رایگان 🧼",
+            "اصلاح رایگان 💈",
+            "تخفیف ۵۰٪ 🔥"
+        ];
+
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const result = document.getElementById('result');
+
+        let isSpinning = false;
+
+        // ساخت لیبل‌ها با موقعیت دقیق‌تر
+        const numSegments = prizes.length;
+        const anglePerSegment = 360 / numSegments;
+
+        prizes.forEach((prize, i) => {
+            const label = document.createElement('div');
+            label.classList.add('label');
+            label.style.transform = `rotate(${i * anglePerSegment + 20}deg)`;
+            label.innerHTML = `<span>${prize}</span>`;
+            wheel.appendChild(label);
+        });
+
+        // تابع چرخش
+        function spinWheel() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinBtn.disabled = true;
+            result.innerHTML = '';
+
+            const winningIndex = Math.floor(Math.random() * numSegments);
+            const extraSpins = Math.floor(Math.random() * 5) + 5;
+            const offsetToCenter = anglePerSegment / 2;
+            const spinDegrees = extraSpins * 360 + winningIndex * anglePerSegment + offsetToCenter;
+
+            wheel.style.transform = `rotate(-${spinDegrees}deg)`;
+
+            setTimeout(() => {
+                result.innerHTML = `جایزه شما: <br><strong>${prizes[winningIndex]}</strong>`;
+                isSpinning = false;
+                spinBtn.disabled = false;
+            }, 4700);
+        }
+
+        spinBtn.addEventListener('click', spinWheel);
+    </script>
+</body>
+</html>
